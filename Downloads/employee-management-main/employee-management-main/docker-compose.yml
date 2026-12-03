@@ -1,0 +1,60 @@
+services:
+  emp_backend:
+    image: emp_backend:latest
+    container_name: emp_backend_cont
+    ports:
+      - "8090:8050"
+    restart: always
+    depends_on:
+      - db
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/emp_db?createDatabaseIfNotExist=true
+      SPRING_DATASOURCE_USERNAME: emp_user
+      SPRING_DATASOURCE_PASSWORD: emp_pass
+    networks:
+      - emp_net
+
+  emp_frontend:
+    image: emp_frontend:latest
+    container_name: emp_frontend_cont
+    ports:
+      - "8070:80"
+    restart: always
+    depends_on:
+      - emp_backend
+    networks:
+      - emp_net
+
+  db:
+    image: mysql:latest
+    container_name: emp_mysql_cont
+    volumes:
+      - emp_data:/var/lib/mysql
+    restart: always
+    environment:
+      MYSQL_DATABASE: emp_db
+      MYSQL_USER: emp_user
+      MYSQL_PASSWORD: emp_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+    networks:
+      - emp_net
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: emp_phpmyadmin_cont
+    restart: always
+    depends_on:
+      - db
+    ports:
+      - "8071:80"
+    environment:
+      - PMA_ARBITRARY=1
+    networks:
+      - emp_net
+
+volumes:
+  emp_data:
+
+networks:
+  emp_net:
+    driver: bridge
